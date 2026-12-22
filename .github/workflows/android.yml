@@ -19,28 +19,38 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install pinned Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          echo "ANDROIDSDK=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROIDNDK=$ANDROID_HOME/ndk/$(ls "$ANDROID_HOME/ndk" | sort -V | tail -n 1)" >> "$GITHUB_ENV"
+
       - name: Install system dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y git zip unzip build-essential ccache libffi-dev libssl-dev libncurses5-dev libncursesw5-dev libtinfo5 zlib1g-dev libtool autoconf automake cmake pkg-config python3-pip python3-venv libltdl-dev
+
       - name: Install Buildozer
         run: |
           python3 -m pip install --user --upgrade pip setuptools wheel
           python3 -m pip install --user "Cython<3" buildozer
-      - name: Install pinned Android SDK build tools
-        run: |
-          SDK="$HOME/.buildozer/android/platform/android-sdk"
-          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Build debug APK
         run: |
           export PATH="$HOME/.local/bin:$PATH"
           buildozer -v android debug
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
