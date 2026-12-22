@@ -32,6 +32,11 @@ jobs:
         run: |
           python3 -m pip install --user --upgrade pip setuptools wheel
           python3 -m pip install --user "Cython<3" buildozer
+      - name: Install pinned Android SDK build tools
+        run: |
+          SDK="$HOME/.buildozer/android/platform/android-sdk"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
       - name: Build debug APK
         run: |
           export PATH="$HOME/.local/bin:$PATH"
